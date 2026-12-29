@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ВУЦ · ВЧ 9170174 · Заявка стажёра</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #030a16;
+      --bg-card: rgba(9, 24, 44, 0.86);
+      --border: rgba(85, 155, 225, 0.22);
+      --gold: #e8c35a;
+      --ice: #5fa8d3;
+      --snow: #eaf4ff;
+      --text: #d6e4f2;
+      --muted: #7d96ae;
+      --green: #2e9e56;
+      --red: #d93844;
+      --blue: #2563eb;
+      --grey: #6b7280;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(ellipse at 15% 0%, #0b2847 0%, transparent 55%),
+                  radial-gradient(ellipse at 85% 10%, #071b31 0%, transparent 50%),
+                  linear-gradient(180deg, #030a16 0%, #040e1c 60%, #020710 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    #snow-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .wrapper { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 32px 16px 80px; }
+
+    /* Шапка */
+    .top-header { text-align: center; margin-bottom: 28px; }
+    .top-header .badge {
+      display: inline-block; padding: 5px 16px; border-radius: 999px;
+      border: 1px solid rgba(232, 195, 90, 0.45); color: var(--gold);
+      font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .top-header h1 {
+      font-family: 'Montserrat', sans-serif; font-weight: 900;
+      font-size: clamp(1.6rem, 4vw, 2.5rem); color: var(--snow);
+      text-shadow: 0 0 30px rgba(95, 168, 211, 0.35);
+    }
+    .top-header h1 span { color: var(--gold); }
+    .top-header p { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 26px 24px; backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55); margin-bottom: 28px;
+    }
+    .card h2 {
+      font-family: 'Montserrat', sans-serif; font-size: 1.2rem; color: var(--gold);
+      margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+    }
+
+    /* Форма */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--gold); }
+    input, select {
+      padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(2, 8, 20, 0.75); color: var(--snow);
+      font-family: inherit; font-size: 0.92rem; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: var(--ice); box-shadow: 0 0 0 3px rgba(95, 168, 211, 0.15);
+    }
+    input:disabled { opacity: 0.7; cursor: not-allowed; }
+    .honeypot { display: none !important; }
+    .submit-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn {
+      padding: 12px 24px; border-radius: 12px; border: none; cursor: pointer;
+      font-family: inherit; font-weight: 700; font-size: 0.95rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), #b8922e); color: #030a16; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(232,195,90,0.3); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-ghost {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 10px 18px; font-size: 0.85rem;
+    }
+    .btn-ghost:hover { border-color: var(--ice); color: var(--snow); }
+
+    .status-msg {
+      margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.88rem;
+      display: none;
+    }
+    .status-msg.ok { display: block; background: rgba(46,158,86,0.16); border: 1px solid rgba(46,158,86,0.45); color: #8ce0a8; }
+    .status-msg.err { display: block; background: rgba(217,56,68,0.16); border: 1px solid rgba(217,56,68,0.45); color: #f19aa1; }
+
+    /* ===== ТАБЛИЦА В СТИЛЕ СКРИНШОТА ===== */
+    .registry-outer { overflow-x: auto; border-radius: 12px; border: 1px solid #555; background: #1e1e1e; }
+    .vuc-table { width: 100%; border-collapse: collapse; min-width: 1080px; font-size: 0.78rem; color: #111; }
+
+    .vuc-banner-row td { background: #333; color: #fff; padding: 10px 12px; border: 1px solid #555; }
+    .vuc-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .vuc-logo { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.15rem; line-height: 1; letter-spacing: 0.5px; }
+    .vuc-logo span { display: block; font-size: 0.72rem; font-weight: 600; color: var(--gold); font-style: italic; margin-top: -2px; }
+    .vuc-title { text-align: center; font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
+    .vuc-emblem {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: radial-gradient(circle, #e8c35a 0%, #8a6d1f 70%, #333 100%);
+      display: grid; place-items: center; font-size: 1.1rem; color: #222; font-weight: 900;
+      border: 2px solid #e8c35a;
+    }
+
+    .vuc-th {
+      background: #666; color: #fff; font-weight: 700; text-align: center;
+      padding: 8px 6px; border: 1px solid #888; font-size: 0.72rem;
+    }
+    .vuc-section-row td {
+      background: #555; color: #fff; font-weight: 700; text-align: center;
+      padding: 7px; font-size: 0.84rem; border: 1px solid #777;
+    }
+    .vuc-row td {
+      background: #f4f4f4; padding: 6px 8px; border: 1px solid #c8c8c8;
+      text-align: center; vertical-align: middle; color: #111; font-weight: 600;
+    }
+    .vuc-row:nth-child(even) td { background: #fff; }
+    .vuc-row td.left { text-align: left; }
+
+    .pill {
+      display: inline-block; width: 100%; padding: 4px 10px; border-radius: 999px;
+      color: #fff; font-weight: 700; font-size: 0.72rem; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25);
+    }
+    .pill-curator { background: #70ad47; }
+    .pill-boss { background: #ff0000; }
+    .pill-senior { background: #f0b400; color: #111; }
+    .pill-instructor { background: #2f5597; }
+    .pill-stager { background: #7f7f7f; }
+
+    .pill-active { background: #00b050; }
+    .pill-inactive { background: #c00000; }
+
+    .link-cell a {
+      color: #008b8b; font-weight: 700; text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .link-cell a:hover { color: #006666; }
+
+    /* ===== АДМИНКА ===== */
+    .admin-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .admin-login-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; max-width: 520px; margin: 0 auto; }
+
+    .row-actions { display: flex; gap: 5px; justify-content: center; }
+    .icon-btn {
+      border: none; border-radius: 6px; padding: 4px 8px; cursor: pointer;
+      font-size: 0.75rem; font-weight: 700;
+    }
+    .icon-edit { background: #2f5597; color: #fff; }
+    .icon-del { background: #c00000; color: #fff; }
+
+    /* Модалка редактирования */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 2000;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(5px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #0a1a2e; border: 1px solid var(--border); border-radius: 16px;
+      max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto;
+      padding: 24px; color: var(--text); box-shadow: 0 25px 70px rgba(0,0,0,0.8);
+    }
+    .modal h3 { color: var(--gold); margin-bottom: 16px; font-family: 'Montserrat', sans-serif; }
+    .modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .modal-actions { margin-top: 18px; display: flex; gap: 10px; justify-content: flex-end; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .card { padding: 18px 14px; }
+      .vuc-title { font-size: 0.82rem; }
+      .vuc-logo { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="wrapper">
+    <div class="top-header">
+      <div class="badge">🎄 Amazing Online · Azure · ВЧ № 9170174</div>
+      <h1>ВУЦ <span>Портал стажёра</span></h1>
+      <p>Заполните форму для вступления в состав Военно-учебного центра</p>
+    </div>
+
+    <!-- ФОРМА СТАЖЁРА -->
+    <div class="card" id="formCard">
+      <h2>📝 Форма заявки стажёра</h2>
+      <form id="stagerForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="nickname">Никнейм *</label>
+            <input type="text" id="nickname" name="nickname" placeholder="Например: Magomed_Vorontsov" required>
+          </div>
+          <div class="form-group">
+            <label for="maskNumber">Номер маски *</label>
+            <input type="text" id="maskNumber" name="maskNumber" placeholder="Например: 806222" required>
+          </div>
+          <div class="form-group">
+            <label for="position">Должность</label>
+            <input type="text" id="position" name="position" value="Стажер" readonly>
+          </div>
+          <div class="form-group">
+            <label for="vkLink">Ссылка на ВК *</label>
+            <input type="url" id="vkLink" name="vkLink" placeholder="https://vk.com/id..." required>
+          </div>
+          <div class="form-group">
+            <label for="forumLink">Ссылка на форумный профиль *</label>
+            <input type="url" id="forumLink" name="forumLink" placeholder="https://forum.amazing-online.com/members/..." required>
+          </div>
+          <div class="form-group">
+            <label for="fullName">ФИО (игровое) *</label>
+            <input type="text" id="fullName" name="fullName" placeholder="Иванов Иван Иванович" required>
+          </div>
+          <div class="form-group">
+            <label for="acceptDate">Дата принятия *</label>
+            <input type="date" id="acceptDate" name="acceptDate" required>
+          </div>
+        </div>
+
+        <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off">
+
+        <div class="submit-row">
+          <button type="submit" class="btn btn-primary" id="submitBtn">Отправить заявку</button>
+          <button type="button" class="btn btn-ghost" id="openAdminBtn">🔐 Вход для командования</button>
+        </div>
+        <div class="status-msg" id="formStatus"></div>
+      </form>
+    </div>
+
+    <!-- АДМИН-ПАНЕЛЬ -->
+    <div class="card hidden" id="adminLoginCard">
+      <h2>🔐 Вход в панель управления</h2>
+      <div class="admin-login-grid">
+        <input type="text" id="adminLogin" placeholder="Логин">
+        <input type="password" id="adminPassword" placeholder="Пароль">
+        <button class="btn btn-primary" id="loginBtn">Войти</button>
+      </div>
+      <div class="status-msg" id="loginStatus"></div>
+    </div>
+
+    <!-- РЕЕСТР ВУЦ (как на скриншоте) -->
+    <div class="card hidden" id="registryCard">
+      <div class="admin-bar">
+        <h2 style="margin-bottom:0;">📋 Военно-учебный центр ВЧ №9170174</h2>
+        <div id="adminControls" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" style="padding:8px 14px; font-size:0.8rem;" id="addRowBtn">＋ Добавить запись</button>
+          <button class="btn btn-ghost" id="logoutBtn">Выйти</button>
+        </div>
+      </div>
+
+      <div class="registry-outer">
+        <table class="vuc-table">
+          <tbody>
+            <!-- Баннер -->
+            <tr class="vuc-banner-row">
+              <td colspan="11">
+                <div class="vuc-banner">
+                  <div class="vuc-logo">AMAZING<span>online</span></div>
+                  <div class="vuc-title">Военно-учебный центр<br>Воинской части №9170174</div>
+                  <div class="vuc-emblem" title="ВУЦ ВЧ 9170174">★</div>
+                </div>
+              </td>
+            </tr>
+            <!-- Заголовки столбцов -->
+            <tr>
+              <th class="vuc-th" rowspan="2">Никнейм</th>
+              <th class="vuc-th" rowspan="2">Номер аккаунта</th>
+              <th class="vuc-th" rowspan="2">Должность</th>
+              <th class="vuc-th" rowspan="2">Ссылка на страницу ВКонтакте</th>
+              <th class="vuc-th" rowspan="2">Форум</th>
+              <th class="vuc-th" colspan="2">Выговоры</th>
+              <th class="vuc-th" rowspan="2">Активность</th>
+              <th class="vuc-th" rowspan="2">Игровые ФИО</th>
+              <th class="vuc-th" rowspan="2">Дата принятия</th>
+              <th class="vuc-th hidden admin-col" rowspan="2">Управление</th>
+            </tr>
+            <tr>
+              <th class="vuc-th">Письм.</th>
+              <th class="vuc-th">Уст.</th>
+            </tr>
+          </tbody>
+          <tbody id="registryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА РЕДАКТИРОВАНИЯ -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <h3 id="modalTitle">Редактирование записи</h3>
+      <input type="hidden" id="editRowIndex">
+      <div class="modal-grid">
+        <div class="form-group">
+          <label>Раздел</label>
+          <select id="editSection">
+            <option>Руководство военно-учебного центра</option>
+            <option>Состав старших инструкторов военно-учебного центра</option>
+            <option>Состав инструкторов военно-учебного центра</option>
+            <option>Состав стажёров военно-учебного центра</option>
+            <option>Состав который не откинули форму</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Никнейм</label>
+          <input type="text" id="editNickname">
+        </div>
+        <div class="form-group">
+          <label>Номер аккаунта</label>
+          <input type="text" id="editAccount">
+        </div>
+        <div class="form-group">
+          <label>Должность</label>
+          <select id="editPosition">
+            <option>Куратор ВУЦ</option>
+            <option>Начальник ВУЦ</option>
+            <option>ВрИО зам. ВУЦ</option>
+            <option>Старший инструктор ВУЦ</option>
+            <option>Инструктор ВУЦ</option>
+            <option>Стажёр ВУЦ</option>
+            <option>Стажер ВУЦ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ссылка ВК</label>
+          <input type="text" id="editVk">
+        </div>
+        <div class="form-group">
+          <label>Ссылка Форум</label>
+          <input type="text" id="editForum">
+        </div>
+        <div class="form-group">
+          <label>Письм. выговоры</label>
+          <input type="text" id="editWritten" value="0/3">
+        </div>
+        <div class="form-group">
+          <label>Уст. выговоры</label>
+          <input type="text" id="editVerbal" value="0/2">
+        </div>
+        <div class="form-group">
+          <label>Активность</label>
+          <select id="editActivity">
+            <option>Актив</option>
+            <option>Неактив</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Игровые ФИО</label>
+          <input type="text" id="editFullName">
+        </div>
+        <div class="form-group">
+          <label>Дата принятия (ДД.ММ.ГГГГ)</label>
+          <input type="text" id="editDate" placeholder="26.12.2026">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="cancelModal">Отмена</button>
+        <button class="btn btn-primary" id="saveModal">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ⚠️ ВСТАВЬТЕ СЮДА URL ВАШЕГО ВЕБ-ПРИЛОЖЕНИЯ Apps Script
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwlnY2HWg_xui1cvqJR9D4jonSugN0G1NIQKG7-W_WD-IoGWj-aGOyVmLboZn49aTsc/exec';
+
+    const SECTIONS = [
+      'Руководство военно-учебного центра',
+      'Состав старших инструкторов военно-учебного центра',
+      'Состав инструкторов военно-учебного центра',
+      'Состав стажёров военно-учебного центра',
+      'Состав который не откинули форму'
+    ];
+
+    /* ===== СНЕГ ===== */
+    (function() {
+      const c = document.getElementById('snow-canvas');
+      const ctx = c.getContext('2d');
+      let W, H, flakes = [];
+      function resize() { W = c.width = innerWidth; H = c.height = innerHeight; }
+      resize(); addEventListener('resize', resize);
+      for (let i = 0; i < 90; i++) {
+        flakes.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.2+0.5, vy: Math.random()*0.9+0.3, vx: Math.random()*0.5-0.25, o: Math.random()*0.5+0.2 });
+      }
+      function tick() {
+        ctx.clearRect(0,0,W,H);
+        flakes.forEach(f => {
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+          ctx.fillStyle = `rgba(210,230,250,${f.o})`; ctx.fill();
+          f.y += f.vy; f.x += f.vx;
+          if (f.y > H+5) { f.y = -5; f.x = Math.random()*W; }
+        });
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    /* ===== API ===== */
+    async function apiCall(action, payload = {}) {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      return res.json();
+    }
+
+    /* ===== ФОРМА ===== */
+    const form = document.getElementById('stagerForm');
+    const formStatus = document.getElementById('formStatus');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // По умолчанию ставим сегодняшнюю дату
+    document.getElementById('acceptDate').value = new Date().toISOString().split('T')[0];
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      formStatus.className = 'status-msg';
+      formStatus.style.display = 'none';
+
+      const fd = new FormData(form);
+      const payload = {
+        nickname: fd.get('nickname'),
+        maskNumber: fd.get('maskNumber'),
+        vkLink: fd.get('vkLink'),
+        forumLink: fd.get('forumLink'),
+        fullName: fd.get('fullName'),
+        acceptDate: fd.get('acceptDate'),
+        _honey: fd.get('_honey')
+      };
+
+      try {
+        const data = await apiCall('submit', payload);
+        if (data.status === 'success') {
+          formStatus.className = 'status-msg ok';
+          formStatus.textContent = '✅ Заявка отправлена! Вы добавлены в реестр стажёров ВУЦ.';
+          form.reset();
+          document.getElementById('position').value = 'Стажер';
+          document.getElementById('acceptDate').value = new Date().toISOString().split('T')[0];
+          loadRegistry();
+        } else {
+          throw new Error(data.message);
+        }
+      } catch (err) {
+        formStatus.className = 'status-msg err';
+        formStatus.textContent = '❌ Ошибка: ' + err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    /* ===== АДМИНКА ===== */
+    let isAdmin = false;
+    const adminLoginCard = document.getElementById('adminLoginCard');
+    const registryCard = document.getElementById('registryCard');
+    const adminControls = document.getElementById('adminControls');
+    const loginStatus = document.getElementById('loginStatus');
+
+    document.getElementById('openAdminBtn').addEventListener('click', () => {
+      adminLoginCard.classList.toggle('hidden');
+      registryCard.classList.remove('hidden');
+      loadRegistry();
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const login = document.getElementById('adminLogin').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      loginStatus.className = 'status-msg';
+      try {
+        const data = await apiCall('login', { login, password });
+        if (data.status === 'success') {
+          isAdmin = true;
+          adminLoginCard.classList.add('hidden');
+          adminControls.classList.remove('hidden');
+          document.querySelectorAll('.admin-col').forEach(el => el.classList.remove('hidden'));
+          loadRegistry();
+        } else {
+          loginStatus.className = 'status-msg err';
+          loginStatus.textContent = '❌ Неверный логин или пароль';
+          loginStatus.style.display = 'block';
+        }
+      } catch (err) {
+        loginStatus.className = 'status-msg err';
+        loginStatus.textContent = '❌ Ошибка соединения';
+        loginStatus.style.display = 'block';
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      isAdmin = false;
+      adminControls.classList.add('hidden');
+      document.querySelectorAll('.admin-col').forEach(el => el.classList.add('hidden'));
+      loadRegistry();
+    });
+
+    /* ===== ОТРИСОВКА ТАБЛИЦЫ КАК НА СКРИНШОТЕ ===== */
+    let cachedRows = [];
+
+    async function loadRegistry() {
+      registryCard.classList.remove('hidden');
+      const tbody = document.getElementById('registryBody');
+      tbody.innerHTML = '<tr><td colspan="11" style="padding:20px; text-align:center; background:#222; color:#aaa;">Загрузка реестра...</td></tr>';
+
+      try {
+        const res = await fetch(SCRIPT_URL + '?action=getAll');
+        const data = await res.json();
+        cachedRows = data.rows || [];
+        renderRegistry(cachedRows);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="11" style="padding:20px; text-align:center; background:#222; color:#f88;">Ошибка загрузки: ${err.message}</td></tr>`;
+      }
+    }
+
+    function positionClass(pos) {
+      if (!pos) return 'pill-stager';
+      if (pos.includes('Куратор')) return 'pill-curator';
+      if (pos.includes('Начальник') || pos.includes('ВрИО')) return 'pill-boss';
+      if (pos.includes('Старший инструктор')) return 'pill-senior';
+      if (pos.includes('Инструктор')) return 'pill-instructor';
+      return 'pill-stager';
+    }
+
+    function renderRegistry(rows) {
+      const tbody = document.getElementById('registryBody');
+      let html = '';
+
+      SECTIONS.forEach(sec => {
+        const members = rows.filter(r => r.section === sec);
+        if (!members.length) return;
+
+        html += `<tr class="vuc-section-row"><td colspan="11">${sec}</td></tr>`;
+
+        members.forEach(r => {
+          const posCls = positionClass(r.position);
+          const actCls = r.activity === 'Актив' ? 'pill-active' : 'pill-inactive';
+
+          const vkCell = (r.vkLink && r.vkLink !== '-')
+            ? `<a href="${escapeHtml(r.vkLink)}" target="_blank" rel="noopener">Ссылка</a>` : '-';
+          const forumCell = (r.forumLink && r.forumLink !== '-')
+            ? `<a href="${escapeHtml(r.forumLink)}" target="_blank" rel="noopener">Ссылка</a>` : '-';
+
+          html += `
+            <tr class="vuc-row">
+              <td>${escapeHtml(r.nickname)}</td>
+              <td>${escapeHtml(r.accountNumber)}</td>
+              <td><span class="pill ${posCls}">${escapeHtml(r.position)}</span></td>
+              <td class="link-cell">${vkCell}</td>
+              <td class="link-cell">${forumCell}</td>
+              <td>${escapeHtml(r.writtenReprimands || '0/3')}</td>
+              <td>${escapeHtml(r.verbalReprimands || '0/2')}</td>
+              <td><span class="pill ${actCls}">${escapeHtml(r.activity || 'Актив')}</span></td>
+              <td>${escapeHtml(r.fullName)}</td>
+              <td>${escapeHtml(r.acceptDate)}</td>
+              <td class="${isAdmin ? '' : 'hidden'}">
+                <div class="row-actions">
+                  <button class="icon-btn icon-edit" onclick="openEdit(${r.rowIndex})">✏️</button>
+                  <button class="icon-btn icon-del" onclick="removeRow(${r.rowIndex})">🗑</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+      });
+
+      if (!html) {
+        html = '<tr><td colspan="11" style="padding:20px; text-align:center; background:#222; color:#aaa;">Записей пока нет</td></tr>';
+      }
+      tbody.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[s]));
+    }
+
+    /* ===== МОДАЛКА РЕДАКТИРОВАНИЯ / ДОБАВЛЕНИЯ ===== */
+    const modal = document.getElementById('editModal');
+    let modalMode = 'edit';
+
+    window.openEdit = function(rowIndex) {
+      const row = cachedRows.find(r => r.rowIndex === rowIndex);
+      if (!row) return;
+      modalMode = 'edit';
+      document.getElementById('modalTitle').textContent = 'Редактирование записи';
+      document.getElementById('editRowIndex').value = rowIndex;
+      document.getElementById('editSection').value = row.section;
+      document.getElementById('editNickname').value = row.nickname;
+      document.getElementById('editAccount').value = row.accountNumber;
+      document.getElementById('editPosition').value = row.position;
+      document.getElementById('editVk').value = row.vkLink;
+      document.getElementById('editForum').value = row.forumLink;
+      document.getElementById('editWritten').value = row.writtenReprimands || '0/3';
+      document.getElementById('editVerbal').value = row.verbalReprimands || '0/2';
+      document.getElementById('editActivity').value = row.activity || 'Актив';
+      document.getElementById('editFullName').value = row.fullName;
+      document.getElementById('editDate').value = row.acceptDate;
+      modal.classList.add('open');
+    };
+
+    document.getElementById('addRowBtn').addEventListener('click', () => {
+      modalMode = 'add';
+      document.getElementById('modalTitle').textContent = 'Добавление новой записи';
+      document.getElementById('editRowIndex').value = '';
+      document.getElementById('editSection').value = SECTIONS[3];
+      document.getElementById('editNickname').value = '';
+      document.getElementById('editAccount').value = '';
+      document.getElementById('editPosition').value = 'Стажёр ВУЦ';
+      document.getElementById('editVk').value = '';
+      document.getElementById('editForum').value = '';
+      document.getElementById('editWritten').value = '0/3';
+      document.getElementById('editVerbal').value = '0/2';
+      document.getElementById('editActivity').value = 'Актив';
+      document.getElementById('editFullName').value = '';
+      document.getElementById('editDate').value = new Date().toLocaleDateString('ru-RU');
+      modal.classList.add('open');
+    });
+
+    document.getElementById('cancelModal').addEventListener('click', () => modal.classList.remove('open'));
+
+    document.getElementById('saveModal').addEventListener('click', async () => {
+      const data = {
+        section: document.getElementById('editSection').value,
+        nickname: document.getElementById('editNickname').value.trim(),
+        accountNumber: document.getElementById('editAccount').value.trim(),
+        position: document.getElementById('editPosition').value,
+        vkLink: document.getElementById('editVk').value.trim() || '-',
+        forumLink: document.getElementById('editForum').value.trim() || '-',
+        writtenReprimands: document.getElementById('editWritten').value.trim() || '0/3',
+        verbalReprimands: document.getElementById('editVerbal').value.trim() || '0/2',
+        activity: document.getElementById('editActivity').value,
+        fullName: document.getElementById('editFullName').value.trim(),
+        acceptDate: document.getElementById('editDate').value.trim()
+      };
+
+      try {
+        if (modalMode === 'edit') {
+          const rowIndex = Number(document.getElementById('editRowIndex').value);
+          await apiCall('updateRow', { rowIndex, data });
+        } else {
+          await apiCall('addRow', { data });
+        }
+        modal.classList.remove('open');
+        loadRegistry();
+      } catch (err) {
+        alert('Ошибка сохранения: ' + err.message);
+      }
+    });
+
+    window.removeRow = async function(rowIndex) {
+      if (!confirm('Удалить эту запись из реестра?')) return;
+      try {
+        await apiCall('deleteRow', { rowIndex });
+        loadRegistry();
+      } catch (err) {
+        alert('Ошибка удаления: ' + err.message);
+      }
+    };
+
+    // Автозагрузка реестра при открытии страницы
+    loadRegistry();
+  </script>
+</body>
+</html>
