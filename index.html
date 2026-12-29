@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ВУЦ · ВЧ 9170174 · Портал стажёра</title>
+  <title>ВУЦ · ВЧ 9170174 · Портал состава</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -102,7 +102,6 @@
 
     .hidden { display: none !important; }
 
-    /* Админ-вход */
     .admin-login-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px; align-items: end; max-width: 720px;
@@ -122,9 +121,8 @@
       border-radius: 999px; background: var(--gold); color: #020814; font-size: 0.78rem; font-weight: 800;
     }
 
-    /* Таблица заявок */
     .table-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
-    .pending-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 820px; }
+    .pending-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 900px; }
     .pending-table th, .pending-table td {
       padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle;
     }
@@ -142,7 +140,7 @@
     .btn-approve:hover { filter: brightness(1.1); }
     .btn-reject:hover { background: rgba(217,56,68,0.35); }
 
-    /* ===== ГЛАВНАЯ ТАБЛИЦА В СТИЛЕ СКРИНШОТА ===== */
+    /* ТАБЛИЦА В СТИЛЕ СКРИНШОТА */
     .registry-outer {
       overflow-x: auto; border-radius: 10px; border: 1px solid #555;
       background: #1e1e1e; padding: 0;
@@ -223,7 +221,6 @@
     .vuc-th.admin-col { display: none !important; }
     body.is-admin .vuc-th.admin-col { display: table-cell !important; }
 
-    /* Модалка */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 2000;
       display: none; align-items: center; justify-content: center; padding: 16px;
@@ -239,7 +236,6 @@
     .modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .modal-actions { margin-top: 18px; display: flex; gap: 10px; justify-content: flex-end; }
 
-    /* Тост */
     .toast {
       position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
       background: #0a1a2e; border: 1px solid var(--border); color: var(--snow);
@@ -268,13 +264,13 @@
   <div class="wrapper">
     <header class="top-header">
       <div class="badge">🎄 Amazing Online · Azure · ВЧ № 9170174</div>
-      <h1>ВУЦ <span>Портал стажёра</span></h1>
+      <h1>ВУЦ <span>Портал состава</span></h1>
       <p>Заполните форму заявки и дождитесь одобрения командования</p>
     </header>
 
     <!-- ФОРМА -->
     <section class="card" id="formCard">
-      <h2>📝 Форма заявки стажёра</h2>
+      <h2>📝 Форма заявки в состав ВУЦ</h2>
       <form id="stagerForm">
         <div class="form-grid">
           <div class="form-group">
@@ -286,8 +282,15 @@
             <input type="text" id="maskNumber" name="maskNumber" placeholder="Например: 806222" required>
           </div>
           <div class="form-group">
-            <label for="position">Должность</label>
-            <input type="text" id="position" name="position" value="Стажер" readonly>
+            <label for="position">Должность *</label>
+            <select id="position" name="position" required>
+              <option value="Стажёр ВУЦ" selected>Стажёр ВУЦ</option>
+              <option value="Инструктор ВУЦ">Инструктор ВУЦ</option>
+              <option value="Старший инструктор ВУЦ">Старший инструктор ВУЦ</option>
+              <option value="ВрИО зам. ВУЦ">ВрИО зам. ВУЦ</option>
+              <option value="Начальник ВУЦ">Начальник ВУЦ</option>
+              <option value="Куратор ВУЦ">Куратор ВУЦ</option>
+            </select>
           </div>
           <div class="form-group">
             <label for="vkLink">Ссылка на ВК *</label>
@@ -309,6 +312,10 @@
 
         <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off">
 
+        <p class="hint">Раздел реестра определяется автоматически по выбранной должности:
+          Куратор / Начальник / ВрИО → Руководство; Старший инструктор → Старшие инструкторы;
+          Инструктор → Инструкторы; Стажёр → Стажёры.</p>
+
         <div class="submit-row">
           <button type="submit" class="btn btn-primary" id="submitBtn">Отправить заявку</button>
           <button type="button" class="btn btn-ghost" id="toggleAdminBtn">🔐 Панель командования</button>
@@ -317,7 +324,7 @@
       </form>
     </section>
 
-    <!-- ВХОД ДЛЯ КОМАНДОВАНИЯ -->
+    <!-- ВХОД -->
     <section class="card hidden" id="adminLoginCard">
       <div class="admin-header">
         <h2>🔐 Вход для командования</h2>
@@ -338,25 +345,26 @@
         </div>
       </div>
       <div class="status-msg" id="loginStatus"></div>
-      <p class="hint">Логин и пароль по умолчанию: <b>admin</b> / <b>vuc9170174</b>. Изменить можно в Apps Script через <code>setupAdmin()</code>.</p>
+      <p class="hint">По умолчанию: логин <b>admin</b>, пароль <b>vuc9170174</b>. Меняется в Apps Script через <code>setupAdmin()</code>.</p>
     </section>
 
-    <!-- ПАНЕЛЬ АДМИНА -->
+    <!-- ПАНЕЛЬ -->
     <div class="admin-status-bar hidden" id="adminPanelBar">
       <div>👑 Вы вошли как <b>Командование ВУЦ</b></div>
       <div class="admin-bar-actions">
         <button type="button" class="btn btn-primary btn-sm" id="addRowBtn">＋ Добавить запись</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="rebuildBtn">🎨 Пересобрать стили</button>
         <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">Выйти</button>
       </div>
     </div>
 
-    <!-- ЗАЯВКИ НА РАССМОТРЕНИИ -->
+    <!-- ЗАЯВКИ -->
     <section class="card hidden" id="pendingCard">
       <div class="section-top">
         <h2>🕒 Заявки на рассмотрении <span class="count-badge" id="pendingCount">0</span></h2>
         <button type="button" class="btn btn-ghost btn-sm" id="refreshPendingBtn">🔄 Обновить</button>
       </div>
-      <p class="hint">Заявки стажёров попадают сюда и <b>не отображаются в основном реестре</b>, пока вы не нажмёте «✅ Одобрить».</p>
+      <p class="hint">Каждая заявка содержит выбранную должность. После одобрения запись встанет в соответствующий раздел реестра.</p>
       <div class="table-scroll">
         <table class="pending-table">
           <thead>
@@ -364,6 +372,7 @@
               <th>Дата заявки</th>
               <th>Никнейм</th>
               <th>Номер маски</th>
+              <th>Должность</th>
               <th>Ссылка ВК</th>
               <th>Ссылка Форум</th>
               <th>ФИО (игровое)</th>
@@ -418,7 +427,7 @@
     </section>
   </div>
 
-  <!-- МОДАЛКА РЕДАКТИРОВАНИЯ / ДОБАВЛЕНИЯ -->
+  <!-- МОДАЛКА -->
   <div class="modal-overlay" id="editModal">
     <div class="modal">
       <h3 id="modalTitle">Редактирование записи</h3>
@@ -451,7 +460,6 @@
             <option>Старший инструктор ВУЦ</option>
             <option>Инструктор ВУЦ</option>
             <option>Стажёр ВУЦ</option>
-            <option>Стажер ВУЦ</option>
           </select>
         </div>
         <div class="form-group">
@@ -497,11 +505,10 @@
 
   <script>
     /**
-     * Если страница открывается по ссылке Google Apps Script (/exec) —
-     * SCRIPT_URL не нужен, используется google.script.run (без CORS и ошибок соединения).
-     * Если вы разместите index.html на другом хостинге — вставьте сюда URL веб-приложения /exec.
+     * Для GitHub Pages: укажите URL веб-приложения Apps Script (/exec)
+     * Для Google Apps Script (/exec): можно оставить пустым — используется google.script.run.
      */
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzoIUgNYvdr7f4SUezE7AniOrhlcRVQjt8_UJtZUx97tndf9besDSzJTBn0oFh-AnKy/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3x5a9HryCUR8YxFwI9Hul3q8Av6fJmU9KteXBZLqC7C6OleMfPGoS_hnroj6zn8ON/exec';
 
     const SECTIONS = [
       'Руководство военно-учебного центра',
@@ -541,10 +548,9 @@
       tick();
     })();
 
-    /* ===== УНИВЕРСАЛЬНЫЙ API-ВЫЗОВ ===== */
+    /* ===== API ===== */
     function apiCall(action, payload = {}) {
       return new Promise((resolve, reject) => {
-        // 1) Внутри Google Apps Script — используем google.script.run (надёжно, без CORS)
         if (window.google && google.script && google.script.run) {
           google.script.run
             .withSuccessHandler(res => {
@@ -558,9 +564,8 @@
           return;
         }
 
-        // 2) Внешний HTML: JSONP через GET (обходит CORS и POST-редиректы)
         if (!SCRIPT_URL || SCRIPT_URL.indexOf('ВАШ_URL') !== -1) {
-          reject(new Error('Страница открыта не через ссылку Google Apps Script, и SCRIPT_URL не указан. Откройте ссылку веб-приложения (/exec) или пропишите SCRIPT_URL в index.html.'));
+          reject(new Error('Укажите SCRIPT_URL (URL веб-приложения /exec) в index.html'));
           return;
         }
 
@@ -571,7 +576,7 @@
         const timer = setTimeout(() => {
           if (finished) return;
           cleanup();
-          reject(new Error('Превышено время ожидания ответа сервера. Проверьте, что развёртывание имеет доступ «Все» (Anyone).'));
+          reject(new Error('Таймаут ответа сервера. Проверьте, что доступ в развёртывании — «Все» (Anyone).'));
         }, 15000);
 
         function cleanup() {
@@ -598,7 +603,7 @@
         scriptEl.src = SCRIPT_URL + '?' + params.toString();
         scriptEl.onerror = function() {
           cleanup();
-          reject(new Error('Ошибка соединения с сервером. Убедитесь, что веб-приложение развёрнуто с доступом «Все» (Anyone) и указан правильный URL /exec.'));
+          reject(new Error('Ошибка соединения с сервером. Проверьте URL /exec и доступ «Все» (Anyone).'));
         };
         document.body.appendChild(scriptEl);
       });
@@ -628,10 +633,7 @@
       const day = String(d.getDate()).padStart(2, '0');
       return y + '-' + m + '-' + day;
     }
-
-    function todayRu() {
-      return todayIso().split('-').reverse().join('.');
-    }
+    function todayRu() { return todayIso().split('-').reverse().join('.'); }
 
     function normalizeUrl(url) {
       let u = String(url || '').trim();
@@ -655,7 +657,6 @@
     let cachedRows = [];
     let pendingRows = [];
 
-    /* ===== ЭЛЕМЕНТЫ ===== */
     const form = document.getElementById('stagerForm');
     const formStatus = document.getElementById('formStatus');
     const submitBtn = document.getElementById('submitBtn');
@@ -670,14 +671,11 @@
 
     document.getElementById('acceptDate').value = todayIso();
 
-    /* ===== ПРИМЕНЕНИЕ АДМИН-ИНТЕРФЕЙСА ===== */
     function applyAdminUI() {
       document.body.classList.toggle('is-admin', isAdmin);
       adminPanelBar.classList.toggle('hidden', !isAdmin);
       pendingCard.classList.toggle('hidden', !isAdmin);
-      if (isAdmin) {
-        adminLoginCard.classList.add('hidden');
-      }
+      if (isAdmin) adminLoginCard.classList.add('hidden');
       const toggleBtn = document.getElementById('toggleAdminBtn');
       toggleBtn.textContent = isAdmin ? '👑 Панель командования (вход выполнен)' : '🔐 Панель командования';
       renderRegistry(cachedRows);
@@ -697,7 +695,7 @@
       return false;
     }
 
-    /* ===== ФОРМА ЗАЯВКИ ===== */
+    /* ===== ФОРМА ===== */
     form.addEventListener('submit', async function(e) {
       e.preventDefault();
       submitBtn.disabled = true;
@@ -707,6 +705,7 @@
       const payload = {
         nickname: document.getElementById('nickname').value.trim(),
         maskNumber: document.getElementById('maskNumber').value.trim(),
+        position: document.getElementById('position').value,
         vkLink: normalizeUrl(document.getElementById('vkLink').value),
         forumLink: normalizeUrl(document.getElementById('forumLink').value),
         fullName: document.getElementById('fullName').value.trim(),
@@ -719,9 +718,10 @@
         formStatus.className = 'status-msg ok';
         formStatus.textContent = '✅ ' + (res.message || 'Заявка отправлена на рассмотрение командованию.');
         form.reset();
-        document.getElementById('position').value = 'Стажер';
+        document.getElementById('position').value = 'Стажёр ВУЦ';
         document.getElementById('acceptDate').value = todayIso();
         showToast('Заявка отправлена на рассмотрение командованию', 'ok');
+        if (isAdmin) loadPending();
       } catch (err) {
         formStatus.className = 'status-msg err';
         formStatus.textContent = '❌ ' + err.message;
@@ -730,7 +730,7 @@
       }
     });
 
-    /* ===== ВХОД / ВЫХОД КОМАНДОВАНИЯ ===== */
+    /* ===== ВХОД / ВЫХОД ===== */
     document.getElementById('toggleAdminBtn').addEventListener('click', function() {
       if (isAdmin) {
         pendingCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -741,7 +741,6 @@
         }
       }
     });
-
     document.getElementById('closeAdminBtn').addEventListener('click', function() {
       adminLoginCard.classList.add('hidden');
     });
@@ -749,7 +748,6 @@
     async function performLogin() {
       const login = document.getElementById('adminLogin').value.trim();
       const password = document.getElementById('adminPassword').value;
-
       loginStatus.className = 'status-msg';
       loginStatus.style.display = 'none';
 
@@ -796,7 +794,17 @@
       showToast('Вы вышли из панели командования', 'ok');
     });
 
-    /* ===== ЗАЯВКИ НА РАССМОТРЕНИИ ===== */
+    document.getElementById('rebuildBtn').addEventListener('click', async function() {
+      try {
+        const res = await apiCall('rebuild', { token: adminToken });
+        showToast(res.message || 'Стили пересобраны в таблице', 'ok');
+        loadRegistry();
+      } catch (err) {
+        if (!handleAuthError(err.message)) showToast('Ошибка: ' + err.message, 'err');
+      }
+    });
+
+    /* ===== ЗАЯВКИ ===== */
     async function loadPending() {
       if (!isAdmin) return;
       try {
@@ -808,10 +816,19 @@
       }
     }
 
+    function positionClass(pos) {
+      pos = String(pos || '');
+      if (pos.indexOf('Куратор') !== -1) return 'pill-curator';
+      if (pos.indexOf('Начальник') !== -1 || pos.indexOf('ВрИО') !== -1 || pos.indexOf('ВрИ.О') !== -1) return 'pill-boss';
+      if (pos.indexOf('Старший инструктор') !== -1) return 'pill-senior';
+      if (pos.indexOf('Инструктор') !== -1) return 'pill-instructor';
+      return 'pill-stager';
+    }
+
     function renderPending() {
       pendingCount.textContent = pendingRows.length;
       if (!pendingRows.length) {
-        pendingBody.innerHTML = '<tr><td colspan="8" class="empty-row">Новых заявок на рассмотрении нет</td></tr>';
+        pendingBody.innerHTML = '<tr><td colspan="9" class="empty-row">Новых заявок на рассмотрении нет</td></tr>';
         return;
       }
 
@@ -822,10 +839,12 @@
         const forum = (r.forumLink && r.forumLink !== '-')
           ? '<a href="' + escapeHtml(normalizeUrl(r.forumLink)) + '" target="_blank" rel="noopener" style="color:#5fa8d3;">Ссылка</a>'
           : '-';
+        const pos = r.position || 'Стажёр ВУЦ';
         return '<tr>' +
           '<td>' + escapeHtml(r.date) + '</td>' +
           '<td><b>' + escapeHtml(r.nickname) + '</b></td>' +
           '<td>' + escapeHtml(r.maskNumber) + '</td>' +
+          '<td><span class="pill ' + positionClass(pos) + '" style="max-width:140px;">' + escapeHtml(pos) + '</span></td>' +
           '<td>' + vk + '</td>' +
           '<td>' + forum + '</td>' +
           '<td>' + escapeHtml(r.fullName) + '</td>' +
@@ -845,7 +864,7 @@
 
       if (approveBtn) {
         const rowIndex = Number(approveBtn.dataset.approve);
-        if (!confirm('Одобрить заявку и добавить стажёра в основной реестр ВУЦ?')) return;
+        if (!confirm('Одобрить заявку и добавить запись в реестр ВУЦ?')) return;
         approveBtn.disabled = true;
         try {
           const res = await apiCall('approve', { token: adminToken, rowIndex: rowIndex });
@@ -874,7 +893,7 @@
 
     document.getElementById('refreshPendingBtn').addEventListener('click', loadPending);
 
-    /* ===== ОСНОВНОЙ РЕЕСТР ===== */
+    /* ===== РЕЕСТР ===== */
     async function loadRegistry() {
       try {
         const res = await apiCall('getAll', {});
@@ -884,15 +903,6 @@
         registryBody.innerHTML = '<tr><td colspan="' + (isAdmin ? 11 : 10) + '" style="padding:20px;text-align:center;background:#222;color:#f88;">Ошибка загрузки реестра: ' + escapeHtml(err.message) + '</td></tr>';
         showToast('Ошибка загрузки реестра: ' + err.message, 'err');
       }
-    }
-
-    function positionClass(pos) {
-      pos = String(pos || '');
-      if (pos.indexOf('Куратор') !== -1) return 'pill-curator';
-      if (pos.indexOf('Начальник') !== -1 || pos.indexOf('ВрИО') !== -1 || pos.indexOf('ВрИ.О') !== -1) return 'pill-boss';
-      if (pos.indexOf('Старший инструктор') !== -1) return 'pill-senior';
-      if (pos.indexOf('Инструктор') !== -1) return 'pill-instructor';
-      return 'pill-stager';
     }
 
     function renderRegistry(rows) {
@@ -948,9 +958,7 @@
       const editBtn = e.target.closest('[data-edit]');
       const delBtn = e.target.closest('[data-del]');
 
-      if (editBtn) {
-        openEdit(Number(editBtn.dataset.edit));
-      }
+      if (editBtn) openEdit(Number(editBtn.dataset.edit));
 
       if (delBtn) {
         const rowIndex = Number(delBtn.dataset.del);
@@ -968,7 +976,7 @@
 
     document.getElementById('refreshRegistryBtn').addEventListener('click', loadRegistry);
 
-    /* ===== МОДАЛКА РЕДАКТИРОВАНИЯ / ДОБАВЛЕНИЯ ===== */
+    /* ===== МОДАЛКА ===== */
     let modalMode = 'edit';
 
     function openEdit(rowIndex) {
@@ -1010,10 +1018,7 @@
       editModal.classList.add('open');
     });
 
-    function closeModal() {
-      editModal.classList.remove('open');
-    }
-
+    function closeModal() { editModal.classList.remove('open'); }
     document.getElementById('cancelModal').addEventListener('click', closeModal);
     editModal.addEventListener('click', function(e) {
       if (e.target === editModal) closeModal();
@@ -1048,7 +1053,7 @@
           res = await apiCall('addRow', { token: adminToken, data: data });
         }
         closeModal();
-        showToast(res.message || 'Сохранено', 'ok');
+        showToast(res.message || 'Сохранено и стили применены', 'ok');
         await loadRegistry();
       } catch (err) {
         if (!handleAuthError(err.message)) showToast('Ошибка сохранения: ' + err.message, 'err');
