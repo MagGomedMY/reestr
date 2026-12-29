@@ -47,6 +47,13 @@
     .top-header h1 span { color: var(--gold); }
     .top-header p { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
 
+    .config-warning {
+      background: rgba(217,56,68,0.18); border: 1px solid rgba(217,56,68,0.55);
+      color: #ffb3b8; padding: 14px 18px; border-radius: 12px; margin-bottom: 22px;
+      font-size: 0.9rem; display: none;
+    }
+    .config-warning.show { display: block; }
+
     .card {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: 18px; padding: 24px; backdrop-filter: blur(12px);
@@ -70,13 +77,14 @@
     label { font-size: 0.8rem; font-weight: 600; color: var(--gold); }
     input, select {
       padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(2, 8, 20, 0.75); color: var(--snow);
+      background: rgba(2, 8, 20, 0.85); color: var(--snow);
       font-family: inherit; font-size: 0.92rem; outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     input:focus, select:focus {
       border-color: var(--ice); box-shadow: 0 0 0 3px rgba(95, 168, 211, 0.15);
     }
+    select option { background: #071b31; color: #e8f1fa; }
     input[readonly], input:disabled { opacity: 0.78; cursor: not-allowed; }
     .honeypot { display: none !important; }
 
@@ -122,12 +130,15 @@
     }
 
     .table-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
-    .pending-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 900px; }
+    .pending-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 920px; }
     .pending-table th, .pending-table td {
       padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle;
     }
     .pending-table th { background: rgba(217,182,74,0.08); color: var(--gold); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
     .pending-table td { color: var(--text); }
+    .pending-table select {
+      padding: 6px 8px; font-size: 0.78rem; border-radius: 8px; width: 155px;
+    }
     .empty-row { text-align: center !important; color: var(--muted) !important; padding: 20px !important; }
     .btn-approve {
       background: var(--green); color: #fff; border: none; border-radius: 8px;
@@ -262,6 +273,12 @@
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <div class="wrapper">
+    <div class="config-warning" id="configWarning">
+      ⚠️ Сайт открыт не через Google Apps Script, а <code>SCRIPT_URL</code> в <code>index.html</code> не указан.
+      Вставьте URL вашего веб-приложения (заканчивается на <code>/exec</code>) в переменную <code>SCRIPT_URL</code>,
+      иначе заявки не будут отправляться.
+    </div>
+
     <header class="top-header">
       <div class="badge">🎄 Amazing Online · Azure · ВЧ № 9170174</div>
       <h1>ВУЦ <span>Портал состава</span></h1>
@@ -271,7 +288,7 @@
     <!-- ФОРМА -->
     <section class="card" id="formCard">
       <h2>📝 Форма заявки в состав ВУЦ</h2>
-      <form id="stagerForm">
+      <form id="stagerForm" novalidate>
         <div class="form-grid">
           <div class="form-group">
             <label for="nickname">Никнейм *</label>
@@ -305,14 +322,14 @@
             <input type="text" id="fullName" name="fullName" placeholder="Иванов Иван Иванович" required>
           </div>
           <div class="form-group">
-            <label for="acceptDate">Дата принятия *</label>
-            <input type="date" id="acceptDate" name="acceptDate" required>
+            <label for="acceptDate">Дата принятия (ДД.ММ.ГГГГ) *</label>
+            <input type="text" id="acceptDate" name="acceptDate" placeholder="29.12.2026" required>
           </div>
         </div>
 
         <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off">
 
-        <p class="hint">Раздел реестра определяется автоматически по выбранной должности:
+        <p class="hint">Должность выбирается прямо в форме. Раздел реестра определится автоматически:
           Куратор / Начальник / ВрИО → Руководство; Старший инструктор → Старшие инструкторы;
           Инструктор → Инструкторы; Стажёр → Стажёры.</p>
 
@@ -364,7 +381,7 @@
         <h2>🕒 Заявки на рассмотрении <span class="count-badge" id="pendingCount">0</span></h2>
         <button type="button" class="btn btn-ghost btn-sm" id="refreshPendingBtn">🔄 Обновить</button>
       </div>
-      <p class="hint">Каждая заявка содержит выбранную должность. После одобрения запись встанет в соответствующий раздел реестра.</p>
+      <p class="hint">Должность можно изменить прямо в строке заявки перед нажатием «✅ Одобрить». После одобрения запись встанет в нужный раздел реестра.</p>
       <div class="table-scroll">
         <table class="pending-table">
           <thead>
@@ -372,7 +389,7 @@
               <th>Дата заявки</th>
               <th>Никнейм</th>
               <th>Номер маски</th>
-              <th>Должность</th>
+              <th>Должность (можно изменить)</th>
               <th>Ссылка ВК</th>
               <th>Ссылка Форум</th>
               <th>ФИО (игровое)</th>
@@ -491,7 +508,7 @@
         </div>
         <div class="form-group">
           <label>Дата принятия</label>
-          <input type="text" id="editDate" placeholder="26.12.2026">
+          <input type="text" id="editDate" placeholder="29.12.2026">
         </div>
       </div>
       <div class="modal-actions">
@@ -505,10 +522,19 @@
 
   <script>
     /**
-     * Для GitHub Pages: укажите URL веб-приложения Apps Script (/exec)
-     * Для Google Apps Script (/exec): можно оставить пустым — используется google.script.run.
+     * Если сайт размещён на GitHub Pages — обязательно укажите здесь URL веб-приложения Apps Script (заканчивается на /exec).
+     * Если страница открывается по ссылке самого Apps Script (/exec) — можно оставить пустым.
      */
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3x5a9HryCUR8YxFwI9Hul3q8Av6fJmU9KteXBZLqC7C6OleMfPGoS_hnroj6zn8ON/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw5Z81RIXy0j21A5F-TiIvukee_CeFbr2cFhUCni-RlfhOc2aTsDvQ4QnUqIELaQIUb/exec';
+
+    const POSITIONS = [
+      'Стажёр ВУЦ',
+      'Инструктор ВУЦ',
+      'Старший инструктор ВУЦ',
+      'ВрИО зам. ВУЦ',
+      'Начальник ВУЦ',
+      'Куратор ВУЦ'
+    ];
 
     const SECTIONS = [
       'Руководство военно-учебного центра',
@@ -565,7 +591,7 @@
         }
 
         if (!SCRIPT_URL || SCRIPT_URL.indexOf('ВАШ_URL') !== -1) {
-          reject(new Error('Укажите SCRIPT_URL (URL веб-приложения /exec) в index.html'));
+          reject(new Error('Не указан SCRIPT_URL. Вставьте URL веб-приложения /exec в index.html.'));
           return;
         }
 
@@ -626,14 +652,13 @@
       } catch (e) {}
     }
 
-    function todayIso() {
+    function todayRu() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return y + '-' + m + '-' + day;
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return dd + '.' + mm + '.' + yyyy;
     }
-    function todayRu() { return todayIso().split('-').reverse().join('.'); }
 
     function normalizeUrl(url) {
       let u = String(url || '').trim();
@@ -669,7 +694,15 @@
     const loginStatus = document.getElementById('loginStatus');
     const editModal = document.getElementById('editModal');
 
-    document.getElementById('acceptDate').value = todayIso();
+    document.getElementById('acceptDate').value = todayRu();
+
+    // Проверка конфигурации SCRIPT_URL для внешнего хостинга
+    (function checkConfig() {
+      const hasGas = !!(window.google && google.script && google.script.run);
+      if (!hasGas && (!SCRIPT_URL || SCRIPT_URL.indexOf('ВАШ_URL') !== -1)) {
+        document.getElementById('configWarning').classList.add('show');
+      }
+    })();
 
     function applyAdminUI() {
       document.body.classList.toggle('is-admin', isAdmin);
@@ -698,18 +731,33 @@
     /* ===== ФОРМА ===== */
     form.addEventListener('submit', async function(e) {
       e.preventDefault();
-      submitBtn.disabled = true;
       formStatus.className = 'status-msg';
       formStatus.style.display = 'none';
 
+      const nickname = document.getElementById('nickname').value.trim();
+      const maskNumber = document.getElementById('maskNumber').value.trim();
+      const position = document.getElementById('position').value;
+      const vkLink = normalizeUrl(document.getElementById('vkLink').value);
+      const forumLink = normalizeUrl(document.getElementById('forumLink').value);
+      const fullName = document.getElementById('fullName').value.trim();
+      const acceptDate = document.getElementById('acceptDate').value.trim();
+
+      if (!nickname || !maskNumber || !position || !vkLink || !forumLink || !fullName || !acceptDate) {
+        formStatus.className = 'status-msg err';
+        formStatus.textContent = '❌ Заполните все обязательные поля (включая должность и дату принятия).';
+        return;
+      }
+
+      submitBtn.disabled = true;
+
       const payload = {
-        nickname: document.getElementById('nickname').value.trim(),
-        maskNumber: document.getElementById('maskNumber').value.trim(),
-        position: document.getElementById('position').value,
-        vkLink: normalizeUrl(document.getElementById('vkLink').value),
-        forumLink: normalizeUrl(document.getElementById('forumLink').value),
-        fullName: document.getElementById('fullName').value.trim(),
-        acceptDate: document.getElementById('acceptDate').value,
+        nickname: nickname,
+        maskNumber: maskNumber,
+        position: position,
+        vkLink: vkLink,
+        forumLink: forumLink,
+        fullName: fullName,
+        acceptDate: acceptDate,
         _honey: form.querySelector('input[name="_honey"]').value
       };
 
@@ -719,7 +767,7 @@
         formStatus.textContent = '✅ ' + (res.message || 'Заявка отправлена на рассмотрение командованию.');
         form.reset();
         document.getElementById('position').value = 'Стажёр ВУЦ';
-        document.getElementById('acceptDate').value = todayIso();
+        document.getElementById('acceptDate').value = todayRu();
         showToast('Заявка отправлена на рассмотрение командованию', 'ok');
         if (isAdmin) loadPending();
       } catch (err) {
@@ -839,12 +887,16 @@
         const forum = (r.forumLink && r.forumLink !== '-')
           ? '<a href="' + escapeHtml(normalizeUrl(r.forumLink)) + '" target="_blank" rel="noopener" style="color:#5fa8d3;">Ссылка</a>'
           : '-';
-        const pos = r.position || 'Стажёр ВУЦ';
+        const curPos = r.position || 'Стажёр ВУЦ';
+        const options = POSITIONS.map(p =>
+          '<option value="' + escapeHtml(p) + '"' + (p === curPos ? ' selected' : '') + '>' + escapeHtml(p) + '</option>'
+        ).join('');
+
         return '<tr>' +
           '<td>' + escapeHtml(r.date) + '</td>' +
           '<td><b>' + escapeHtml(r.nickname) + '</b></td>' +
           '<td>' + escapeHtml(r.maskNumber) + '</td>' +
-          '<td><span class="pill ' + positionClass(pos) + '" style="max-width:140px;">' + escapeHtml(pos) + '</span></td>' +
+          '<td><select class="pending-pos" data-row="' + r.rowIndex + '">' + options + '</select></td>' +
           '<td>' + vk + '</td>' +
           '<td>' + forum + '</td>' +
           '<td>' + escapeHtml(r.fullName) + '</td>' +
@@ -864,10 +916,17 @@
 
       if (approveBtn) {
         const rowIndex = Number(approveBtn.dataset.approve);
-        if (!confirm('Одобрить заявку и добавить запись в реестр ВУЦ?')) return;
+        const selectEl = pendingBody.querySelector('select.pending-pos[data-row="' + rowIndex + '"]');
+        const chosenPosition = selectEl ? selectEl.value : 'Стажёр ВУЦ';
+
+        if (!confirm('Одобрить заявку и добавить запись в реестр ВУЦ с должностью «' + chosenPosition + '»?')) return;
         approveBtn.disabled = true;
         try {
-          const res = await apiCall('approve', { token: adminToken, rowIndex: rowIndex });
+          const res = await apiCall('approve', {
+            token: adminToken,
+            rowIndex: rowIndex,
+            position: chosenPosition
+          });
           showToast(res.message || 'Заявка одобрена', 'ok');
           await Promise.all([loadPending(), loadRegistry()]);
         } catch (err) {
